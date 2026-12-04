@@ -1,0 +1,131 @@
+<!doctype html>
+<!--
+  CARDS DO REEL — modelo visual (só o visual; o conteúdo vem do reel.json de cada vídeo).
+
+  Como é usado:
+  * tools/prep.py lê o <style id="card-css"> e os <template id="tpl-..."> deste arquivo, troca os
+    {{PLACEHOLDERS}} pelo conteúdo do vídeo e gera um PNG 1080x1920 transparente por estado do card
+    (ex.: checklist com 0,1,2,3,4 itens marcados; toggle em 6 posições). O ffmpeg depois faz a
+    entrada (fade + desce 40 px em 0,22 s) e troca os estados no tempo da fala (= animação de check).
+  * Abrindo este arquivo direto no navegador você vê a galeria de demonstração com as mesmas
+    animações em CSS (entrada, check, toggle), só para conferir o visual.
+
+  Regras fixas (não mudar sem combinar com o Bruno):
+  * Fundo preto SÓLIDO #0D0D0F, borda dourada #F5B800 de 3 px, cantos 28 px, sombra forte.
+  * Títulos em Bebas Neue caixa alta; rótulos pequenos em Inter 800.
+  * Cards só na FAIXA DE CIMA (top 56 px, altura máx. ~260 px) — acima da cabeça. A tela final é a
+    única coisa na faixa de baixo, e só durante o congelamento final (sem legenda nessa hora).
+  * Nada de número em card que não tenha sido falado (lint-captions.py reprova).
+
+  Placeholders: {{TEXT}} {{TITLE}} {{LABEL}} {{ITEMS}} {{STATE}} {{KNOB_X}} {{SW_BG}} {{CHIPS}}
+                {{BADGE}} {{CTA}} {{HANDLE}} {{KICKER}} {{CLASS}} {{MARK}}
+-->
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Cards — reels Bruno</title>
+<style id="card-css">
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { width:1080px; height:1920px; background:transparent; overflow:hidden; }
+body { font-family:'Inter','Arial',sans-serif; -webkit-font-smoothing:antialiased; }
+:root { --gold:#f5b800; --ink:#0d0d0f; --off:#8a8a8f; --line:#55555a; --track:#3a3a3f; }
+
+/* posição: faixa de cima (acima da cabeça) */
+.top { position:absolute; left:60px; right:60px; top:56px; }
+.center { text-align:center; }
+
+/* base do card */
+.card { background:var(--ink); border:3px solid var(--gold); border-radius:28px; padding:22px 32px;
+        box-shadow:0 12px 30px rgba(0,0,0,.55); color:#fff; }
+.bebas { font-family:'Bebas Neue'; letter-spacing:1px; line-height:1; }
+.lbl { font-family:'Inter'; font-weight:800; font-size:22px; letter-spacing:4px; color:var(--gold); text-transform:uppercase; }
+.h { font-family:'Bebas Neue'; font-size:64px; line-height:1; color:#fff; }
+.badge { display:inline-block; margin-left:16px; background:var(--gold); color:var(--ink); border-radius:12px;
+         padding:6px 16px 0; font-family:'Bebas Neue'; font-size:44px; vertical-align:middle; }
+
+/* pílula de setor (citação rápida) */
+.pill { display:inline-flex; align-items:center; gap:18px; background:var(--gold); color:var(--ink);
+        border:3px solid var(--gold); border-radius:999px; padding:16px 42px 10px; font-family:'Bebas Neue';
+        font-size:84px; box-shadow:0 12px 30px rgba(0,0,0,.55); }
+.pill .inv { background:var(--ink); color:var(--gold); border-radius:16px; padding:6px 18px 0; }
+
+/* checklist */
+.grid { display:grid; grid-template-columns:1fr 1fr; gap:10px 26px; margin-top:14px; }
+.it { display:flex; align-items:center; gap:14px; font-family:'Bebas Neue'; font-size:44px; color:var(--off); padding-top:4px; }
+.it .bx { width:40px; height:40px; border-radius:10px; border:3px solid var(--line); flex:none; display:flex;
+          align-items:center; justify-content:center; font-family:'Inter'; font-weight:900; font-size:28px; color:var(--ink); }
+.it.on { color:#fff; }
+.it.on .bx { background:var(--gold); border-color:var(--gold); }
+
+/* toggle PILOTO AUTOMÁTICO */
+.row { display:flex; align-items:center; justify-content:space-between; margin-top:12px; }
+.sw { width:150px; height:76px; border-radius:999px; background:var(--track); position:relative; flex:none; }
+.knob { position:absolute; top:8px; width:60px; height:60px; border-radius:50%; background:#fff; box-shadow:0 3px 8px rgba(0,0,0,.5); }
+.st { font-family:'Bebas Neue'; font-size:56px; width:250px; text-align:right; }
+.st .off { color:var(--off); } .st .on { color:var(--gold); }
+
+/* chips do card de setor */
+.chips { display:flex; gap:14px; margin-top:14px; flex-wrap:wrap; }
+.chip { font-family:'Bebas Neue'; font-size:42px; padding:10px 22px 4px; border-radius:14px; background:#26262b;
+        color:#fff; border:3px solid var(--track); }
+.chip.ok { background:var(--gold); color:var(--ink); border-color:var(--gold); }
+
+/* tela final (faixa de baixo, só no congelamento final) */
+.end { position:absolute; left:70px; right:70px; top:1400px; background:var(--ink); border:3px solid var(--gold);
+       border-radius:34px; padding:34px 30px 30px; text-align:center; box-shadow:0 14px 34px rgba(0,0,0,.6); }
+.end .big { font-family:'Bebas Neue'; font-size:120px; margin-top:14px; color:#fff; line-height:1; }
+.end .cta { font-family:'Bebas Neue'; font-size:132px; color:var(--gold); line-height:1; }
+.end .handle { font-family:'Inter'; font-weight:800; font-size:44px; margin-top:12px; color:#fff; }
+
+/* ---- animações (só na galeria de demonstração; no vídeo quem anima é o ffmpeg) ---- */
+.demo .enter { animation:enter .22s ease-out both; }
+@keyframes enter { from { opacity:0; transform:translateY(-40px); } to { opacity:1; transform:none; } }
+.demo .it.on .bx, .demo .chip.ok { animation:pop .18s ease-out both; }
+@keyframes pop { 0% { transform:scale(.6); } 70% { transform:scale(1.15); } 100% { transform:scale(1); } }
+</style>
+</head>
+<body>
+
+<!-- PÍLULA DE SETOR: {{TEXT}} = nome do setor (ex.: FINANCEIRO) -->
+<template id="tpl-pill"><div class="top center enter"><div class="pill">{{TEXT}}</div></div></template>
+
+<!-- CHECKLIST: {{TITLE}} (ex.: TAREFAS DO FINANCEIRO), {{BADGE}} = '' ou tpl-badge, {{ITEMS}} = tpl-check-item repetido -->
+<template id="tpl-checklist"><div class="top enter"><div class="card"><div class="h">{{TITLE}}{{BADGE}}</div><div class="grid">{{ITEMS}}</div></div></div></template>
+<!-- {{CLASS}} = 'on' quando marcado; {{MARK}} = '✓' quando marcado -->
+<template id="tpl-check-item"><div class="it {{CLASS}}"><div class="bx">{{MARK}}</div>{{TEXT}}</div></template>
+
+<!-- AGENTE PESSOAL + toggle: {{LABEL}} (AGENTE PESSOAL), {{TITLE}} (PILOTO AUTOMÁTICO),
+     {{STATE}} = <span class=off>DESLIGADO</span> | <span class=on>LIGADO</span>, {{SW_BG}} trilho, {{KNOB_X}} 8..82 px -->
+<template id="tpl-toggle"><div class="top enter"><div class="card"><div class="lbl">{{LABEL}}</div><div class="row"><div class="h">{{TITLE}}</div><div style="display:flex;align-items:center;gap:24px"><div class="st">{{STATE}}</div><div class="sw" style="background:{{SW_BG}}"><div class="knob" style="left:{{KNOB_X}}px"></div></div></div></div></div></div></template>
+
+<!-- SETOR: {{LABEL}} (SETOR), {{TITLE}} (ex.: COMERCIAL / PRÉ-VENDA), {{BADGE}}, {{CHIPS}} = tpl-chip repetido -->
+<template id="tpl-sector"><div class="top enter"><div class="card"><div class="lbl">{{LABEL}}</div><div class="h">{{TITLE}}{{BADGE}}</div><div class="chips">{{CHIPS}}</div></div></div></template>
+<template id="tpl-chip"><div class="chip {{CLASS}}">{{TEXT}}</div></template>
+<template id="tpl-badge"><span class="badge">{{TEXT}}</span></template>
+
+<!-- CTA (selo no topo durante o CTA): COMENTE {{CTA}} -->
+<template id="tpl-cta-cue"><div class="top center enter" style="top:44px"><div class="pill" style="font-size:72px">COMENTE <span class="inv">{{CTA}}</span></div></div></template>
+
+<!-- TELA FINAL: {{KICKER}} (linha pequena), COMENTE / {{CTA}}, {{HANDLE}} (@bruno.sitas) -->
+<template id="tpl-endscreen"><div class="end enter"><div class="lbl" style="font-size:26px">{{KICKER}}</div><div class="big">COMENTE</div><div class="cta">{{CTA}}</div><div class="handle">{{HANDLE}}</div></div></template>
+
+<!-- ===== galeria de demonstração (só no navegador; prep.py ignora) ===== -->
+<script>
+if (!location.search.includes('render')) {
+  document.documentElement.style.cssText = 'width:auto;height:auto;overflow:auto;background:#6b6b70';
+  document.body.style.cssText = 'width:auto;height:auto;overflow:auto;padding:30px;display:grid;grid-template-columns:repeat(2,560px);gap:24px';
+  document.body.classList.add('demo');
+  const T = id => document.getElementById(id).innerHTML;
+  const fill = (s, o) => s.replace(/{{(\w+)}}/g, (_, k) => o[k] ?? '');
+  const items = n => ['ITEM UM','ITEM DOIS','ITEM TRÊS','ITEM QUATRO'].map((t,i)=>fill(T('tpl-check-item'),{TEXT:t,CLASS:i<n?'on':'',MARK:i<n?'✓':''})).join('');
+  const frame = (html, h=420, shift=0) => { const f=document.createElement('div'); f.style.cssText=`position:relative;width:540px;height:${h}px;overflow:hidden;background:#3a3a3f;border-radius:8px`;
+    const inner=document.createElement('div'); inner.style.cssText=`position:absolute;left:0;top:${-shift}px;width:1080px;height:1920px;transform:scale(.5);transform-origin:0 0`; inner.innerHTML=html; f.appendChild(inner); document.body.appendChild(f); return inner; };
+  frame(fill(T('tpl-pill'),{TEXT:'{{SETOR}}'}),220);
+  const ck = frame(fill(T('tpl-checklist'),{TITLE:'{{TITULO}}',BADGE:'',ITEMS:items(0)}));
+  let n=0; setInterval(()=>{ n=(n+1)%6; ck.innerHTML=fill(T('tpl-checklist'),{TITLE:'{{TITULO}}',BADGE:n==5?fill(T('tpl-badge'),{TEXT:'{{SELO}} ✓'}):'',ITEMS:items(Math.min(n,4))}); ck.querySelector('.enter').classList.remove('enter'); },700);
+  const tg = frame(''); let on=false;
+  const drawT = p => tg.innerHTML = fill(T('tpl-toggle'),{LABEL:'AGENTE PESSOAL',TITLE:'PILOTO AUTOMÁTICO',STATE:p<.5?'<span class=off>DESLIGADO</span>':'<span class=on>LIGADO</span>',SW_BG:p<.5?'#3a3a3f':'#f5b800',KNOB_X:Math.round(8+p*74)});
+  setInterval(()=>{ on=!on; [0,.2,.45,.7,.9,1].forEach((p,i)=>setTimeout(()=>drawT(on?p:1-p),i*33)); },1500); drawT(0);
+  frame(fill(T('tpl-sector'),{LABEL:'SETOR',TITLE:'{{SETOR}}',BADGE:fill(T('tpl-badge'),{TEXT:'{{SELO}} ✓'}),CHIPS:['{{CHIP 1}}','{{CHIP 2}}','{{CHIP 3}}'].map((t,i)=>fill(T('tpl-chip'),{TEXT:t,CLASS:i<2?'ok':''})).join('')}));
+  frame(fill(T('tpl-cta-cue'),{CTA:'{{CTA}}'}),220);
+  frame(fill(T('tpl-endscreen'),{KICKER:'{{LINHA PEQUENA}}',CTA:'{{CTA}}',HANDLE:'@bruno.sitas'}),560,1380);
+}
+</script>
+</body></html>

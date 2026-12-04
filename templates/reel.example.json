@@ -1,0 +1,49 @@
+{
+  "_comment": "Config do reel #3 (edicao-3) - use como modelo. Tempos = segundos do BRUTO (como no transcricao.json). Rode face-check.py --calibrate para o anchor.",
+  "source": "bruno3-raw.mp4",
+  "transcript": "transcricao.json",
+  "output": "renders/reel-bruno-edicao-3-final.mp4",
+  "work": "work",
+
+  "speed": 1.15,
+  "freeze": 2.5,
+  "lufs": -14,
+  "anchor": [560, 1340],
+
+  "cta_start": 107.40,
+  "punch_in": [
+    {"name": "hook", "from": 3.35, "to": 5.6, "zoom": 1.15},
+    {"name": "cta", "from": 107.48, "to": null, "zoom": 1.12}
+  ],
+  "alt_zoom": [1.0, 1.04],
+  "extra_cuts": [[29.585, 30.17, "tropeço: 'como algo' -> 'falando como se fosse positivo'"]],
+
+  "word_fixes": [
+    {"t": 6.78,  "from": "em",        "to": "o"},
+    {"t": 6.88,  "from": "comissal,", "to": "comercial,"},
+    {"t": 48.76, "from": "margem",    "to": "marketing,"},
+    {"t": 49.0,  "from": "que",       "to": "e"},
+    {"t": 52.04, "from": "cloud,",    "to": "CLAUDE,"}
+  ],
+  "word_retime": [],
+  "forbidden_caption_words": ["CLOUD", "COMISSAL"],
+  "required_caption_phrases": ["NÃO É CLAUDE, NÃO É AUTOMAÇÃO", "TEM O COMERCIAL", "AGÊNCIA DE MARKETING, E A GENTE"],
+  "allow_number_cards": false,
+
+  "cards": [
+    {"type": "pill", "text": "FINANCEIRO", "in": 14.15, "out": 15.05},
+    {"type": "pill", "text": "ADMINISTRATIVO", "in": 15.72, "out": 16.72},
+    {"type": "toggle", "label": "AGENTE PESSOAL", "title": "PILOTO AUTOMÁTICO", "in": 53.62, "switch_at": 54.26, "out": 56.25},
+    {"type": "checklist", "title": "TAREFAS DO FINANCEIRO",
+     "items": ["MANDAR RELATÓRIO", "MANDAR PLANILHA", "COBRAR O CLIENTE", "PREENCHER PLANILHA"],
+     "in": 57.40, "ticks": [61.32, 62.34, 63.22, 64.08], "done_at": 65.58, "done_badge": "AUTOMATIZADO ✓", "out": 66.40},
+    {"type": "sector", "title": "COMERCIAL / PRÉ-VENDA", "in": 72.60, "out": 78.70,
+     "chips": [["LIGA", 74.84], ["MANDA MENSAGEM", 75.28], ["MANDA ÁUDIO", 76.16]], "badge": ["JÁ FIZEMOS ✓", 77.98]},
+    {"type": "sector", "title": "ADMINISTRATIVO", "in": 79.50, "out": 83.88, "fade_out": false,
+     "chips": [["WHATSAPP", 82.56]]},
+    {"type": "sector", "title": "SUCESSO DO CLIENTE", "in": 83.88, "out": 89.45, "fade_in": false,
+     "chips": [["WHATSAPP", 83.88], ["PREENCHER NO COMPUTADOR", 86.68]], "badge": ["É POSSÍVEL AUTOMATIZAR ✓", 88.62]},
+    {"type": "cta_cue", "cta": "DIAGNÓSTICO", "in": 108.94},
+    {"type": "endscreen", "cta": "DIAGNÓSTICO", "handle": "@bruno.sitas", "kicker": "Diagnóstico gratuito"}
+  ]
+}
